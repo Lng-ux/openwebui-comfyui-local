@@ -259,4 +259,4 @@ ComfyUI 的模型和输出在 `ComfyUI\models\`、`ComfyUI\output\`，删数据�
 
 **根因**：venv 被整体搬过家。`Scripts\open-webui.exe` 的 shebang 写死了创建 venv 时的 python 绝对路径（例如 `#!E:\owui\Scripts\python.exe`），旧路径没了，launcher 找不到解释器就静默退出。
 
-**怎么办**：用 `Scripts\python.exe -c "from open_webui import app; app()" serve --host 0.0.0.0 --port 8080` 代替 `open-webui.exe`（本仓库 `start-all.bat` / `start-owui.bat` 已这样写）；或者重建 venv。
+**怎么办**：用 `Scripts\python.exe -c "from open_webui import app; app()" serve --host 0.0.0.0 --port 8080` 代替 `open-webui.exe`（本仓库 `start-all.bat` / `start-owui.bat` 已这样写）；或者重建 venv。`Scripts\` 下其它 `.exe`（如 `pip.exe`）同样失效，用 `python.exe -m pip` 代替。

@@ -41,7 +41,7 @@ E:\owui\Scripts\python.exe -m pip install -i https://pypi.tuna.tsinghua.edu.cn/s
 
 **怎么验证**：`E:\owui\Scripts\open-webui.exe --version` 有输出；`E:\owui\Lib\site-packages\open_webui\` 存在。
 
-> 搬过家的 venv 要注意：`open-webui.exe` 的 shebang 写死了创建时的 python 路径，搬走后会静默退出（退出码 0、没输出）。改用 `E:\owui\Scripts\python.exe -c "from open_webui import app; app()" serve ...`，本仓库的 `start-all.bat` / `start-owui.bat` 已经这样写。
+> 搬过家的 venv 要注意：`open-webui.exe` 的 shebang 写死了创建时的 python 路径，搬走后会静默退出（退出码 0、没输出）。改用 `E:\owui\Scripts\python.exe -c "from open_webui import app; app()" serve ...`，本仓库的 `start-all.bat` / `start-owui.bat` 已经这样写。`Scripts\` 下所有 `.exe` 入口（`pip.exe`、`open-webui.exe` …）都是同一套 launcher，搬走后都会失效；改用 `python.exe -m pip`、`python.exe -c ...`。
 
 ---
 
