@@ -1,4 +1,5 @@
 @echo off
+chcp 936 >nul
 setlocal enabledelayedexpansion
 title ComfyUI + Open WebUI launcher
 
@@ -67,7 +68,7 @@ echo [2/3] starting Open WebUI ...
 set "DATA_DIR=%OWUI_DATA%"
 set "OFFLINE_MODE=true"
 set "HF_ENDPOINT=https://hf-mirror.com"
-start "Open WebUI" /D "%OWUI_DIR%" /MIN "%OWUI_DIR%\Scripts\python.exe" -c "from open_webui import app; app()" serve --host 0.0.0.0 --port %OWUI_PORT%
+start "Open WebUI" /D "%OWUI_DIR%" /MIN "%~dp0start-owui.bat"
 
 set /a n=0
 :loop_owui

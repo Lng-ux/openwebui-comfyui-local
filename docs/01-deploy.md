@@ -263,7 +263,7 @@ netsh advfirewall firewall add rule name="comfy-webui-8188" dir=in action=allow 
 
 几个必须知道的坑：
 
-- **bat 必须存成 GBK + CRLF**。UTF-8 无 BOM + LF 会让 cmd 按字节切行，报一堆 `'i_check' 不是内部或外部命令`；
+- **bat 必须存成 GBK + CRLF**。UTF-8 无 BOM + LF 会让 cmd 按字节切行，报一堆 `'i_check' 不是内部或外部命令`；脚本开头已加 `chcp 936 >nul`，控制台默认代码页是 65001 时中文提示也不会乱码；
 - 不要用 `timeout /t`（无 stdin 时会立即报错），用 `ping -n 2 127.0.0.1 >nul`；
 - 不要用 `start "标题" /min xxx.bat` 起子脚本（父窗口隐藏时会静默失败），用 `Start-Process -WorkingDirectory`；
 - **PowerShell 5.1 没有 `-Environment` 参数**（那是 PS7+），环境变量在 bat 里 `set` 让子进程继承。
