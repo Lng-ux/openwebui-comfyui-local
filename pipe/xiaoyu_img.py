@@ -1,7 +1,7 @@
 """
 title: 小鱼生图
 author: 小鱼
-version: 1.4.0
+version: 1.4.1
 description: 把 ComfyUI 变成模型下拉里的一项：输入提示词回车即出图，支持多比例与图生图（纯本地）。
 repository: https://github.com/Lng-ux/openwebui-comfyui-local
 required_open_webui_version: 0.13.0
@@ -243,10 +243,42 @@ class Pipe:
             raise RuntimeError("ComfyUI 出图超时")
         raise RuntimeError("unreachable")
 
-    def _lan_ip(self) -> str:
+    def _lan_ip(self, request=None) -> str:
         if self.valves.LAN_IP.strip():
             return self.valves.LAN_IP.strip()
-        ip = ""
+        # 请求从哪个地址进来就用哪个（手机用 10.x 打开，图也用 10.x）
+        try:
+            host = getattr(getattr(request, "url", None), "hostname", None) or ""
+            if host:
+                return host
+        except Exception:
+            pass
+        # 挑网卡：跳过 docker / WSL / VPN / 隧道这类虚拟接口
+        try:
+            import socket
+            import psutil
+
+            skip = (
+                "loopback", "docker", "vethernet", "wsl", "hyper-v", "virtual",
+                "vmware", "virtualbox", "tap", "tun", "singbox", "radmin",
+                "zerotier", "tailscale", "utun", "bridge", "bluetooth",
+                "teredo", "isatap",
+            )
+            ips = []
+            for name, addrs in psutil.net_if_addrs().items():
+                low = name.lower()
+                if any(k in low for k in skip):
+                    continue
+                for a in addrs:
+                    if a.family == socket.AF_INET and a.address:
+                        if a.address.startswith(("127.", "169.254.")):
+                            continue
+                        ips.append(a.address)
+            if ips:
+                ips.sort(key=lambda x: 0 if x.startswith(("192.168.", "10.")) else 1)
+                return ips[0]
+        except Exception:
+            pass
         try:
             import socket
 
@@ -256,9 +288,11 @@ class Pipe:
                 ip = sk.getsockname()[0]
             finally:
                 sk.close()
+            if ip and not ip.startswith("127."):
+                return ip
         except Exception:
-            ip = ""
-        return ip or "127.0.0.1"
+            pass
+        return "127.0.0.1"
 
 
     # ---------------- 主入口 ----------------
@@ -269,6 +303,7 @@ class Pipe:
         __files__: Optional[list] = None,
         __event_emitter__=None,
         __task__: Optional[str] = None,
+        __request__=None,
         **kwargs,
     ) -> AsyncGenerator[str, None]:
         async def status(desc, done=False):
@@ -355,7 +390,7 @@ class Pipe:
             yield f"\n![image](data:image/png;base64,{b64})\n\n"
         else:
             parsed = urlparse(self.valves.COMFYUI_URL)
-            host = self._lan_ip()
+            host = self._lan_ip(__request__)
             port = parsed.port or (443 if parsed.scheme == "https" else 8188)
             link = f"http://{host}:{port}/view?{urlencode(q)}"
             yield f"\n![image]({link})\n\n"

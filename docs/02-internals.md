@@ -184,7 +184,7 @@ yield f"*{dt:.1f} 秒 · {w}×{h} · seed `{seed}`*"
 | 手机访问要求 | 只要 8080 通 | **8080 和 8188 都要通** |
 | 换 IP / 换网络 | 不影响（图已在消息里） | 旧图会失效 |
 
-阀门 `IMAGE_URL_MODE` 可以切换。URL 里的 IP 用 UDP `connect()` 探测（不真的发包）：
+阀门 `IMAGE_URL_MODE` 可以切换。URL 里的 IP 优先用请求进来的 host（手机用哪个 IP 打开，图也用哪个 IP）；拿不到再挑网卡（跳过 docker/WSL/VPN/隧道），最后才退回 UDP `connect()` 探测（不真的发包）：
 
 ```python
 sk = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)

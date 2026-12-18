@@ -1,7 +1,7 @@
 # 从零部署
 
 > 顺序：Python → Open WebUI → ComfyUI 改造 → 绑定 → 手机 → 验收。
-> 下面所有路径都可以换，换完记得同步改 `scripts\*.bat` 开头的"改这里"块。
+> 下面所有路径都可以换；`scripts\*.bat` 默认会自动找上一级目录里的 ComfyUI / owui / owui-data，路径不一样就在开头那几行改。
 
 实测环境：Windows 11 笔记本 / RTX 5060 Laptop 8GB / 48 GB 内存 / 驱动 592.15。
 实测版本：Open WebUI **0.13.3**、ComfyUI 便携版 **0.45.0**（内置 Python 3.13.14、PyTorch 2.14.1+cu130）。
@@ -40,6 +40,8 @@ E:\owui\Scripts\python.exe -m pip install -i https://pypi.tuna.tsinghua.edu.cn/s
 - 缓存别放 C 盘：设 `PIP_CACHE_DIR=D:\cache\pip`。
 
 **怎么验证**：`E:\owui\Scripts\open-webui.exe --version` 有输出；`E:\owui\Lib\site-packages\open_webui\` 存在。
+
+> 搬过家的 venv 要注意：`open-webui.exe` 的 shebang 写死了创建时的 python 路径，搬走后会静默退出（退出码 0、没输出）。改用 `E:\owui\Scripts\python.exe -c "from open_webui import app; app()" serve ...`，本仓库的 `start-all.bat` / `start-owui.bat` 已经这样写。
 
 ---
 
@@ -102,7 +104,7 @@ set "DATA_DIR=E:\owui-data\data"
 set "OFFLINE_MODE=true"
 set "HF_ENDPOINT=https://hf-mirror.com"
 cd /d "E:\owui"
-E:\owui\Scripts\open-webui.exe serve --host 0.0.0.0 --port 8080
+E:\owui\Scripts\python.exe -c "from open_webui import app; app()" serve --host 0.0.0.0 --port 8080
 ```
 
 | 变量 | 作用 |
@@ -253,7 +255,7 @@ netsh advfirewall firewall add rule name="comfy-webui-8188" dir=in action=allow 
 
 ## 8. 一键启动
 
-`scripts\start-all.bat`（把开头"改这里"的路径改成你的）：
+`scripts\start-all.bat`（默认自动找上一级的 ComfyUI / owui / owui-data；要换路径改开头几行）：
 
 - 先查 8188，没起就 `Start-Process` 起 ComfyUI 并轮询等就绪；
 - 再查 8080，没起就带三个环境变量起 Open WebUI 并轮询 `curl` 到 200；
@@ -265,6 +267,7 @@ netsh advfirewall firewall add rule name="comfy-webui-8188" dir=in action=allow 
 - 不要用 `timeout /t`（无 stdin 时会立即报错），用 `ping -n 2 127.0.0.1 >nul`；
 - 不要用 `start "标题" /min xxx.bat` 起子脚本（父窗口隐藏时会静默失败），用 `Start-Process -WorkingDirectory`；
 - **PowerShell 5.1 没有 `-Environment` 参数**（那是 PS7+），环境变量在 bat 里 `set` 让子进程继承。
+- **搬过家的 venv 不要直接用 `open-webui.exe`**：它的 shebang 还是旧 python 路径，会静默退出；脚本里用 `Scripts\python.exe -c "from open_webui import app; app()" serve ...` 绕过。
 
 开机自启：把 `start-all.bat` 的快捷方式放进 `Win+R` → `shell:startup`。
 

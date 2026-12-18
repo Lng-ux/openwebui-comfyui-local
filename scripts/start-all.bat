@@ -2,13 +2,36 @@
 setlocal enabledelayedexpansion
 title ComfyUI + Open WebUI launcher
 
-rem ======================= 改这里 =======================
-set "COMFY_DIR=C:\ComfyUI"
-set "OWUI_DIR=E:\owui"
-set "OWUI_DATA=E:\owui-data\data"
+rem ======================= 路径（可留空，自动找） =======================
+rem 默认：本脚本上一级目录里找 ComfyUI / owui / owui-data
+rem 也可以手动指定（去掉 rem）：
+rem set "COMFY_DIR=D:\ComfyUI"
+rem set "OWUI_DIR=D:\owui"
+rem set "OWUI_DATA=D:\owui-data\data"
 set "COMFY_PORT=8188"
 set "OWUI_PORT=8080"
-rem =====================================================
+rem =====================================================================
+
+set "ROOT=%~dp0"
+if not exist "%ROOT%ComfyUI\python_embeded\python.exe" (
+  if exist "%ROOT%..\ComfyUI\python_embeded\python.exe" set "ROOT=%~dp0..\"
+)
+if not defined COMFY_DIR set "COMFY_DIR=%ROOT%ComfyUI"
+if not defined OWUI_DIR set "OWUI_DIR=%ROOT%owui"
+if not defined OWUI_DATA set "OWUI_DATA=%ROOT%owui-data\data"
+
+if not exist "%COMFY_DIR%\python_embeded\python.exe" (
+  echo [ERROR] ComfyUI not found: %COMFY_DIR%
+  echo         把本脚本放到 ComfyUI / owui / owui-data 的上一级，或在开头写死路径。
+  pause
+  exit /b 1
+)
+if not exist "%OWUI_DIR%\Scripts\python.exe" (
+  echo [ERROR] Open WebUI venv not found: %OWUI_DIR%
+  echo         把本脚本放到 ComfyUI / owui / owui-data 的上一级，或在开头写死路径。
+  pause
+  exit /b 1
+)
 
 echo ============================================
 echo   ComfyUI  = %COMFY_DIR%  (:%COMFY_PORT%)
@@ -21,7 +44,7 @@ if not errorlevel 1 (
   goto owui_check
 )
 echo [1/3] starting ComfyUI ... this takes 40-90s (torch import + model load)
-powershell -NoProfile -WindowStyle Hidden -Command "Start-Process -FilePath '%COMFY_DIR%\python_embeded\python.exe' -ArgumentList '-s','ComfyUI\main.py','--windows-standalone-build','--listen','0.0.0.0','--enable-cors-header','*' -WorkingDirectory '%COMFY_DIR%' -WindowStyle Minimized"
+start "ComfyUI" /D "%COMFY_DIR%" /MIN "%COMFY_DIR%\python_embeded\python.exe" -s ComfyUI\main.py --windows-standalone-build --listen 0.0.0.0 --enable-cors-header *
 
 set /a n=0
 :loop_comfy
@@ -44,7 +67,7 @@ echo [2/3] starting Open WebUI ...
 set "DATA_DIR=%OWUI_DATA%"
 set "OFFLINE_MODE=true"
 set "HF_ENDPOINT=https://hf-mirror.com"
-powershell -NoProfile -WindowStyle Hidden -Command "Start-Process -FilePath '%OWUI_DIR%\Scripts\open-webui.exe' -ArgumentList 'serve','--host','0.0.0.0','--port','%OWUI_PORT%' -WorkingDirectory '%OWUI_DIR%' -WindowStyle Minimized"
+start "Open WebUI" /D "%OWUI_DIR%" /MIN "%OWUI_DIR%\Scripts\python.exe" -c "from open_webui import app; app()" serve --host 0.0.0.0 --port %OWUI_PORT%
 
 set /a n=0
 :loop_owui
@@ -64,7 +87,7 @@ echo [3/3] desktop : http://127.0.0.1:%OWUI_PORT%
 echo        phone   : (same WiFi, any of these)
 for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4"') do (
   for /f "tokens=* delims= " %%b in ("%%a") do (
-    echo %%b | findstr /r /c:"^ *192\.168\." /c:"^ *10\." /c:"^ *172\." >nul && echo                   http://%%b:%OWUI_PORT%
+    echo %%b | findstr /r /c:"^ *192\.168\." /c:"^ *10\." >nul && echo                   http://%%b:%OWUI_PORT%
   )
 )
 echo.

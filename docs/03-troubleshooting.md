@@ -205,6 +205,8 @@ Error loading SentenceTransformer
 
 **怎么办**：加环境变量 `OFFLINE_MODE=true` 再启动（会让 HF 直接离线，本地没有就立刻失败，不再重试）。RAG 用不上向量模型，忽略那条 `Error loading SentenceTransformer` 就行。
 
+**加了 `OFFLINE_MODE=true` 之后报 `IncompleteSnapshotError`**：离线模式下 huggingface_hub 会核对缓存快照，缺文件就抛错（OWUI 会继续跑，不影响出图）。想消掉这条日志：删掉缓存里的 tree 清单 `trees/<commit>.json`（例如 `D:\cache\huggingface\models--sentence-transformers--all-MiniLM-L6-v2\trees\*.json`）——没有清单就不校验，模型本体（`model.safetensors` 等）在就能加载。
+
 ---
 
 ## 10. bat 双击一闪而过 / 报一堆乱码命令 ⭐
@@ -233,7 +235,7 @@ Error loading SentenceTransformer
 
 **根因**：消息里存的是 `http://<IP>:8188/view?filename=...`，而这台机器换了 IP、或者 8188 关了。
 
-**怎么办**：切阀门 `IMAGE_URL_MODE=base64`（图直接塞进消息，永不失效，但慢、数据库涨得快）；或者把阀门 `LAN_IP` 固定成一个不怎么会变的地址。
+**怎么办**：切阀门 `IMAGE_URL_MODE=base64`（图直接塞进消息，永不失效，但慢、数据库涨得快）；或者把阀门 `LAN_IP` 固定成一个不怎么会变的地址。Pipe 1.4.1 起默认用请求进来的 host 生成图片地址，换 IP 后重新打开页面就会跟着变；老消息里的旧 IP 可以不管或手动替换。
 
 ---
 
@@ -248,3 +250,13 @@ rmdir /s /q E:\owui-data
 ```
 
 ComfyUI 的模型和输出在 `ComfyUI\models\`、`ComfyUI\output\`，删数据目录不会动它们。
+
+---
+
+## 13. `open-webui.exe` 没反应 / 静默退出 ⭐
+
+**长这样**：双击 `start_owui.bat` 或 `open-webui.exe serve ...`，退出码 0，没有任何输出，8080 也没起。
+
+**根因**：venv 被整体搬过家。`Scripts\open-webui.exe` 的 shebang 写死了创建 venv 时的 python 绝对路径（例如 `#!E:\owui\Scripts\python.exe`），旧路径没了，launcher 找不到解释器就静默退出。
+
+**怎么办**：用 `Scripts\python.exe -c "from open_webui import app; app()" serve --host 0.0.0.0 --port 8080` 代替 `open-webui.exe`（本仓库 `start-all.bat` / `start-owui.bat` 已这样写）；或者重建 venv。

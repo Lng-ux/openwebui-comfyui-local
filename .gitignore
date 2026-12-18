@@ -29,6 +29,7 @@ __pycache__/
 *.tmp
 *~
 _old/
+_m.txt
 
 # 系统
 Thumbs.db

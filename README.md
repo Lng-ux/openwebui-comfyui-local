@@ -244,7 +244,7 @@ E:\owui\Scripts\python.exe -m pip install -i https://pypi.tuna.tsinghua.edu.cn/s
 scripts\start-all.bat
 ```
 
-（脚本里开头的"改这里"块，把路径改成你自己的。）
+（脚本会自动找上一级目录里的 ComfyUI / owui / owui-data；路径不一样就改开头那几行，或先 `set` 环境变量。）
 
 **4. 打开 `http://127.0.0.1:8080`，注册管理员账号**，然后装管道：
 
@@ -306,6 +306,8 @@ scripts\start-all.bat
 | `CUDA out of memory` | 降分辨率 / 关二次放大 / 关别的吃显存程序 |
 | 出图成功但图片是坏的 | 手机端多半是 **8188 没放行** |
 | 一条消息出了 3 张图 | `__task__` 没接（见原理第 4 节） |
+| `open-webui.exe` 闪退 / 没反应 | venv 搬过家，launcher 里写死了旧 python 路径；用 `Scripts\python.exe -c "from open_webui import app; app()" serve ...`（`start-all.bat` 已经这么写） |
+| 日志里有 `IncompleteSnapshotError` | 离线向量模型缓存不全，不影响出图；见 docs/03-troubleshooting.md 第 9 节 |
 
 ---
 
